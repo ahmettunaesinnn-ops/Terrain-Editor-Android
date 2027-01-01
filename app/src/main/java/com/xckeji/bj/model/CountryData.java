@@ -8,23 +8,23 @@ public class CountryData {
     private static final Map<Integer, String> NAMES = new HashMap<>();
 
     static {
-        NAMES.put(1, "英国"); NAMES.put(2, "法国"); NAMES.put(3, "德国"); NAMES.put(4, "西德");
-        NAMES.put(5, "苏联"); NAMES.put(6, "美国"); NAMES.put(7, "意大利"); NAMES.put(8, "民国");
-        NAMES.put(9, "中国"); NAMES.put(10, "日本"); NAMES.put(11, "芬兰"); NAMES.put(12, "波兰");
-        NAMES.put(13, "南斯拉夫"); NAMES.put(14, "加拿大"); NAMES.put(15, "澳大利亚"); NAMES.put(16, "挪威");
-        NAMES.put(17, "瑞典"); NAMES.put(18, "丹麦"); NAMES.put(19, "荷兰"); NAMES.put(20, "比利时");
-        NAMES.put(21, "西班牙"); NAMES.put(22, "葡萄牙"); NAMES.put(23, "匈牙利"); NAMES.put(24, "罗马尼亚");
-        NAMES.put(25, "保加利亚"); NAMES.put(26, "瑞士"); NAMES.put(27, "希腊"); NAMES.put(28, "土耳其");
-        NAMES.put(29, "沙特阿拉伯"); NAMES.put(30, "伊拉克"); NAMES.put(31, "伊朗"); NAMES.put(32, "印度");
-        NAMES.put(33, "泰国"); NAMES.put(34, "蒙古"); NAMES.put(35, "朝鲜"); NAMES.put(36, "韩国");
-        NAMES.put(37, "墨西哥"); NAMES.put(38, "古巴"); NAMES.put(39, "哥伦比亚"); NAMES.put(40, "巴西");
-        NAMES.put(41, "玻利维亚"); NAMES.put(42, "委内瑞拉"); NAMES.put(43, "秘鲁"); NAMES.put(44, "智利");
-        NAMES.put(45, "阿根廷"); NAMES.put(46, "埃及"); NAMES.put(47, "利比里亚"); NAMES.put(48, "黑蝎");
+        NAMES.put(1, "İngiltere"); NAMES.put(2, "Fransa"); NAMES.put(3, "Almanya"); NAMES.put(4, "Batı Almanya");
+        NAMES.put(5, "SSCB"); NAMES.put(6, "ABD"); NAMES.put(7, "İtalya"); NAMES.put(8, "Çin Cumhuriyeti");
+        NAMES.put(9, "Çin"); NAMES.put(10, "Japonya"); NAMES.put(11, "Finlandiya"); NAMES.put(12, "Polonya");
+        NAMES.put(13, "Yugoslavya"); NAMES.put(14, "Kanada"); NAMES.put(15, "Avustralya"); NAMES.put(16, "Norveç");
+        NAMES.put(17, "İsveç"); NAMES.put(18, "Danimarka"); NAMES.put(19, "Hollanda"); NAMES.put(20, "Belçika");
+        NAMES.put(21, "İspanya"); NAMES.put(22, "Portekiz"); NAMES.put(23, "Macaristan"); NAMES.put(24, "Romanya");
+        NAMES.put(25, "Bulgaristan"); NAMES.put(26, "İsviçre"); NAMES.put(27, "Yunanistan"); NAMES.put(28, "Türkiye");
+        NAMES.put(29, "Suudi Arabistan"); NAMES.put(30, "Irak"); NAMES.put(31, "İran"); NAMES.put(32, "Hindistan");
+        NAMES.put(33, "Tayland"); NAMES.put(34, "Moğolistan"); NAMES.put(35, "Kuzey Kore"); NAMES.put(36, "Güney Kore");
+        NAMES.put(37, "Meksika"); NAMES.put(38, "Küba"); NAMES.put(39, "Kolombiya"); NAMES.put(40, "Brezilya");
+        NAMES.put(41, "Bolivya"); NAMES.put(42, "Venezuela"); NAMES.put(43, "Peru"); NAMES.put(44, "Şili");
+        NAMES.put(45, "Arjantin"); NAMES.put(46, "Mısır"); NAMES.put(47, "Liberya"); NAMES.put(48, "Kara Akrep");
     }
 
     public static String name(int countryId) {
         String n = NAMES.get(countryId);
-        return n != null ? n : ("国家" + countryId);
+        return n != null ? n : ("Ülke" + countryId);
     }
 
     /**
