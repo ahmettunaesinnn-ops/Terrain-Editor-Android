@@ -248,10 +248,10 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
 
     /** 兵种48 记录字段：名称 / 类型 / 偏移（与 BTL 兵种段一致）。 */
     private static final String[][] ARMY_FIELDS = {
-        {"坐标", "u16", "0x0"}, {"兵种", "u8", "0x2"}, {"等级", "u8", "0x3"},
-        {"编制", "u8", "0x4"}, {"方向", "u8", "0x5"}, {"移动力", "u8", "0x6"},
+        {"坐标", "u16", "0x0"}, {"Birlik", "u8", "0x2"}, {"Seviye", "u8", "0x3"},
+        {"Düzen", "u8", "0x4"}, {"方向", "u8", "0x5"}, {"移动力", "u8", "0x6"},
         {"建造回合", "u8", "0x7"}, {"兵种经验", "u16", "0x8"}, {"血量加成", "u16", "0xA"},
-        {"当前血量", "u16", "0xC"}, {"血量上限", "u16", "0xE"}, {"将领", "u16", "0x10"},
+        {"当前血量", "u16", "0xC"}, {"血量上限", "u16", "0xE"}, {"General", "u16", "0x10"},
         {"军衔", "u8", "0x12"}, {"爵位", "u8", "0x13"}, {"胸章一", "u8", "0x14"},
         {"胸章二", "u8", "0x15"}, {"胸章三", "u8", "0x16"}, {"技能等级1", "u8", "0x17"},
         {"技能等级2", "u8", "0x18"}, {"技能等级3", "u8", "0x19"}, {"技能等级4", "u8", "0x1A"},
@@ -300,7 +300,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
 
     /** 军团 300 记录字段：名称 / 类型 / 偏移。 */
     private static final String[][] LEGION_FIELDS = {
-        {"序号", "i32", "0x0"}, {"国家", "i32", "0x4"}, {"金钱", "i32", "0x8"},
+        {"序号", "i32", "0x0"}, {"Ülke", "i32", "0x4"}, {"金钱", "i32", "0x8"},
         {"齿轮", "i32", "0xC"}, {"原子", "i32", "0x10"}, {"控制", "i32", "0x14"},
         {"阵营", "i32", "0x18"}, {"战败条件", "i32", "0x1C"},
         {"兵种加成", "f32", "0x20"}, {"税率加成", "f32", "0x24"},
@@ -433,7 +433,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         }
         sv.addView(tv);
         b.setView(sv);
-        b.setPositiveButton("确定", (d, w) -> {
+        b.setPositiveButton("Tamam", (d, w) -> {
             hexMapView.refresh();
             updateInfo();
         });
@@ -490,9 +490,9 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         buildNationDataContent(root, density, true);
 
         AlertDialog.Builder b = new AlertDialog.Builder(this, R.style.DarkDialog);
-        b.setTitle("国家配置（" + n + " 个军团）");
+        b.setTitle("Ülke ayarları (" + n + " lejyon)");
         b.setView(root);
-        b.setNegativeButton("关闭", null);
+        b.setNegativeButton("Kapat", null);
         final AlertDialog dlg = b.create();
         dlg.show();
         renderNationTable();
@@ -514,7 +514,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        String[] labels = {"复制配置", "粘贴配置", "应用到所有", "批量编辑", "保存"};
+        String[] labels = {"Ayarı kopyala", "Ayarı yapıştır", "Hepsine uygula", "Toplu düzenle", "Kaydet"};
         Runnable[] actions = {
                 () -> {
                     nationClipboard = rowToString(nationSelRow);
@@ -608,7 +608,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         final int density = (int) getResources().getDisplayMetrics().density;
         nationHeaderBox.removeAllViews();
         nationRowsBox.removeAllViews();
-        nationHeaderBox.addView(nationCell("军团", 64 * density, 0xFF1f2937, true, null, -1));
+        nationHeaderBox.addView(nationCell("Lejyon", 64 * density, 0xFF1f2937, true, null, -1));
         for (int c = 0; c < LEGION_FIELDS.length; c++) {
             int off = Integer.decode(LEGION_FIELDS[c][2]);
             String name = LEGION_NAMES.containsKey(off) ? LEGION_NAMES.get(off) : LEGION_FIELDS[c][0];
@@ -619,7 +619,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             rowBox.setOrientation(LinearLayout.HORIZONTAL);
             final int row = i;
             boolean sel = (i == nationSelRow);
-            TextView idx = nationCell("军团" + (i + 1), 64 * density,
+            TextView idx = nationCell("Lejyon" + (i + 1), 64 * density,
                     sel ? 0xFF1d4ed8 : 0xFF26262c, true, null, -1);
             idx.setOnClickListener(v -> {
                 nationSelRow = row;
@@ -653,7 +653,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
 
     private TextView nationCell(String text, int width, int bg, boolean bold, String type, int off) {
         // 表头显示名与熊编辑器一致：国家ID 显示为「国家」，国家颜色 显示为「颜色」
-        if (bold && off == 0x4) text = "国家";
+        if (bold && off == 0x4) text = "Ülke";
         else if (bold && off == 0x28) text = "颜色";
         TextView tv = new TextView(this);
         tv.setText(text);
@@ -710,7 +710,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             return;
         }
         // 各种「等级」字段：统一下拉 0~10
-        if (name.endsWith("等级")) {
+        if (name.endsWith("Seviye")) {
             String[] lv = new String[11];
             for (int i = 0; i <= 10; i++) lv[i] = String.valueOf(i);
             pickNationValue(row, col, name, lv);
@@ -792,7 +792,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle("设置城市血量（全图）")
                 .setView(l)
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .setPositiveButton("应用", (d, w) -> {
                     int mult = parseIntSafe(multEt, 100), cur = parseIntSafe(curEt, 100),
                             max = parseIntSafe(maxEt, 100);
@@ -892,8 +892,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle(name + "（军团" + (row + 1) + "）")
                 .setView(et)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("确定", (d, w) -> {
+                .setNegativeButton("İptal", null)
+                .setPositiveButton("Tamam", (d, w) -> {
                     try {
                         String s = et.getText().toString().trim();
                         nationValues[row][col] = isFloat
@@ -1075,8 +1075,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             new AlertDialog.Builder(this, R.style.DarkDialog)
                     .setTitle("选择颜色")
                     .setView(sv)
-                    .setNegativeButton("取消", null)
-                    .setPositiveButton("确定", (dd, w) -> onPick.accept(picked[0]))
+                    .setNegativeButton("İptal", null)
+                    .setPositiveButton("Tamam", (dd, w) -> onPick.accept(picked[0]))
                     .show();
         } catch (Exception e) {
             Toast.makeText(this, "颜色选择器打开失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -1110,7 +1110,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     new AlertDialog.Builder(this, R.style.DarkDialog)
                             .setTitle("把「" + items[col] + "」设为（应用到所有军团）")
                             .setView(et)
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton("İptal", null)
                             .setPositiveButton("应用", (dd, ww) -> {
                                 try {
                                     int v = Integer.parseInt(et.getText().toString().trim());
@@ -1127,7 +1127,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
     private void saveNationConfig() {
         if (mapData == null || mapData.legions == null) return;
         try {
-            history.save(mapData, "国家配置");
+            history.save(mapData, "Ülke ayarları");
             for (int i = 0; i < nationValues.length && i < mapData.legions.size(); i++) {
                 MapData.Legion lg = mapData.legions.get(i);
                 byte[] raw = lg.raw.clone();
@@ -1241,7 +1241,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             info.setOrientation(LinearLayout.VERTICAL);
             info.setPadding(10, 0, 0, 0);
             TextView nm = new TextView(MainActivity.this);
-            nm.setText(g.name.isEmpty() ? ("将领" + g.id) : g.name);
+            nm.setText(g.name.isEmpty() ? ("General" + g.id) : g.name);
             nm.setTextSize(14);
             nm.setTextColor(0xFFe5e7eb);
             info.addView(nm);
@@ -1289,7 +1289,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         b.setTitle("选择将领（" + GeneralData.ALL.size() + " 位）");
         b.setView(root);
         b.setNeutralButton("清除（无将领）", (d, w) -> onPick.accept(0));
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         final AlertDialog dlg = b.create();
         dlg.show();
         lv.setOnItemClickListener((p, v, pos, id) -> {
@@ -1344,7 +1344,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 info.setOrientation(LinearLayout.VERTICAL);
                 info.setPadding(10, 0, 0, 0);
                 TextView nm = new TextView(MainActivity.this);
-                nm.setText(c.name.isEmpty() ? ("兵种" + c.army) : c.name);
+                nm.setText(c.name.isEmpty() ? ("Birlik" + c.army) : c.name);
                 nm.setTextSize(14);
                 nm.setTextColor(0xFFe5e7eb);
                 info.addView(nm);
@@ -1378,7 +1378,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         AlertDialog.Builder b = new AlertDialog.Builder(this, R.style.DarkDialog);
         b.setTitle("选择兵种（" + all.size() + " 个）");
         b.setView(root);
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         final AlertDialog dlg = b.create();
         dlg.show();
         lv.setOnItemClickListener((p, v, pos, id) -> {
@@ -1425,7 +1425,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
             cell.addView(iv);
             TextView lb = new TextView(this);
-            lb.setText(name.replace("building_", "建筑").replace("capital_", "首都")
+            lb.setText(name.replace("building_", "Bina").replace("capital_", "首都")
                     .replace("tunnel_gate", "隧道"));
             lb.setTextSize(10);
             lb.setTextColor(0xFFcbd5e1);
@@ -1439,7 +1439,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         AlertDialog.Builder bd = new AlertDialog.Builder(this, R.style.DarkDialog);
         bd.setTitle("选择建筑图标（当前 类型" + (b.raw[4] & 0xFF) + " 外观" + (b.raw[5] & 0xFF) + "）");
         bd.setView(sv);
-        bd.setNegativeButton("取消", null);
+        bd.setNegativeButton("İptal", null);
         bd.show();
     }
 
@@ -1732,7 +1732,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         final AlertDialog dlg = new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle("地图详情")
                 .setView(sv)
-                .setNegativeButton("关闭", null)
+                .setNegativeButton("Kapat", null)
                 .setNeutralButton("复制分享链接", (d, w) -> {
                     String link = MAPLIB_BASE + "/get.php?id=" + m.optString("id", "");
                     android.content.ClipboardManager cm = (android.content.ClipboardManager)
@@ -1815,7 +1815,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                         mapLibStatus.setText("已下载并打开：" + out.getName());
                         refreshLocalList();
                     } catch (Exception e) {
-                        mapLibStatus.setText("打开失败：" + e.getMessage());
+                        mapLibStatus.setText("Açılamadı: " + e.getMessage());
                     }
                 });
             } catch (Exception e) {
@@ -1865,7 +1865,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         info.addView(meta);
         row.addView(info);
         Button open = new Button(this);
-        open.setText("打开");
+        open.setText("Aç");
         open.setTextSize(11);
         open.setTextColor(Color.WHITE);
         open.setBackgroundColor(Color.parseColor("#1e5fa8"));
@@ -1873,7 +1873,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             try {
                 loadBtlBytes(readFileBytes(f), f.getName());
             } catch (Exception e) {
-                Toast.makeText(this, "打开失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Açılamadı: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         Button exp = new Button(this);
@@ -1883,7 +1883,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         exp.setBackgroundColor(Color.parseColor("#ea580c"));
         exp.setOnClickListener(v -> exportLocalMap(f));
         Button del = new Button(this);
-        del.setText("删除");
+        del.setText("Sil");
         del.setTextSize(11);
         del.setTextColor(Color.WHITE);
         del.setBackgroundColor(Color.parseColor("#dc2626"));
@@ -1966,7 +1966,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         AlertDialog.Builder b = new AlertDialog.Builder(this, R.style.DarkDialog);
         b.setTitle("上传地图到地图库");
         b.setView(l);
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         b.setPositiveButton("上传", (d, w) -> {
             String name = nameEt.getText().toString().trim();
             String author = authorEt.getText().toString().trim();
@@ -2272,7 +2272,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(l);
         b.setView(sv);
-        b.setPositiveButton("关闭", null);
+        b.setPositiveButton("Kapat", null);
         b.show();
     }
 
@@ -2362,7 +2362,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     + " 军团" + readAt(d, addr + 12, "u32") + " 回合" + readAt(d, addr + 16, "u32");
             case "placementA":
             case "placementB": return "坐标" + readAt(d, addr, "u32") + " 方向" + readAt(d, addr + 4, "u8");
-            case "strategy": return "军团" + readAt(d, addr, "u32") + " 建设代码" + readAt(d, addr + 12, "u32");
+            case "strategy": return "Lejyon" + readAt(d, addr, "u32") + " 建设代码" + readAt(d, addr + 12, "u32");
             case "airSupport": return "空军" + readAt(d, addr, "u32") + " 弹药" + readAt(d, addr + 4, "u32")
                     + " 军团" + readAt(d, addr + 8, "u32");
             case "capital": return "地块坐标" + readAt(d, addr, "u32");
@@ -2414,8 +2414,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         AlertDialog.Builder b = new AlertDialog.Builder(this, R.style.DarkDialog);
         b.setTitle(title + " #" + (index + 1));
         b.setView(sv);
-        b.setNegativeButton("取消", null);
-        b.setPositiveButton("保存", (d, w) -> {
+        b.setNegativeButton("İptal", null);
+        b.setPositiveButton("Kaydet", (d, w) -> {
             try {
                 for (int i = 0; i < schema.length; i++) {
                     int val = eds[i].getText().toString().trim().isEmpty()
@@ -2428,7 +2428,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 updateInfo();
                 Toast.makeText(this, "已保存 " + title + " #" + (index + 1), Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         b.show();
@@ -2450,18 +2450,18 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     {"天气类型", "u32", "0x0"}, {"未知", "u32", "0x4"},
                     {"触发回合", "u32", "0x8"}, {"持续回合", "u32", "0xC"}};
             case "reinforce": return new String[][]{
-                    {"坐标", "u16", "0x0"}, {"爆兵事件", "u16", "0x2"}, {"兵种", "u16", "0x4"},
-                    {"raw", "u16", "0x6"}, {"等级", "u16", "0x8"}, {"目标", "u16", "0xA"},
-                    {"编制", "u16", "0xC"}, {"死亡事件", "u16", "0xE"}, {"行为", "u16", "0x10"},
+                    {"坐标", "u16", "0x0"}, {"爆兵事件", "u16", "0x2"}, {"Birlik", "u16", "0x4"},
+                    {"raw", "u16", "0x6"}, {"Seviye", "u16", "0x8"}, {"目标", "u16", "0xA"},
+                    {"Düzen", "u16", "0xC"}, {"死亡事件", "u16", "0xE"}, {"行为", "u16", "0x10"},
                     {"血量比率", "u16", "0x12"}, {"朝向", "u16", "0x14"}, {"当前血量%", "u16", "0x16"},
-                    {"状态1", "u16", "0x18"}, {"状态2", "u16", "0x1A"}, {"将领", "u32", "0x1C"},
+                    {"状态1", "u16", "0x18"}, {"状态2", "u16", "0x1A"}, {"General", "u32", "0x1C"},
                     {"军衔", "u32", "0x20"}, {"HP等级", "u32", "0x24"}, {"技能一", "u32", "0x28"},
                     {"技能二", "u32", "0x2C"}, {"技能三", "u32", "0x30"}, {"技能四", "u32", "0x34"},
                     {"技能五", "u32", "0x38"}, {"胸章一", "u32", "0x3C"}, {"胸章二", "u32", "0x40"},
                     {"胸章三", "u32", "0x44"}, {"所属军团", "u32", "0x48"}, {"出现回合", "u32", "0x4C"}};
             case "airstrike": return new String[][]{
-                    {"坐标", "u32", "0x0"}, {"兵种", "u16", "0x4"}, {"兵种等级", "u16", "0x6"},
-                    {"弹药", "u32", "0x8"}, {"军团", "u32", "0xC"}, {"回合", "u32", "0x10"}};
+                    {"坐标", "u32", "0x0"}, {"Birlik", "u16", "0x4"}, {"兵种等级", "u16", "0x6"},
+                    {"弹药", "u32", "0x8"}, {"Lejyon", "u32", "0xC"}, {"回合", "u32", "0x10"}};
             case "placementA":
             case "placementB": return new String[][]{
                     {"坐标", "u32", "0x0"}, {"方向", "u8", "0x4"}, {"序号2", "u16", "0x5"},
@@ -2694,7 +2694,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         dlgRef[0] = new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle(title)
                 .setView(root)
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .create();
         dlgRef[0].show();
     }
@@ -2813,7 +2813,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        String[] names = {"地形", "兵种", "地雷", "建筑", "退出"};
+        String[] names = {"Arazi", "Birlik", "Mayın", "Bina", "Çık"};
         createBarBtns = new Button[names.length];
         for (int i = 0; i < names.length; i++) {
             final int idx = i;
@@ -3035,7 +3035,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         if (multiSelectBtn == null) return;
         boolean on = mapData != null && mapData.multiSelectMode;
         int n = (mapData != null && mapData.selectedBlocks != null) ? mapData.selectedBlocks.size() : 0;
-        multiSelectBtn.setText(on ? ("多选：" + n) : "多选：关");
+        multiSelectBtn.setText(on ? ("Çoklu seçim: " + n) : "Çoklu seçim: kapalı");
         android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
         gd.setCornerRadius(10 * getResources().getDisplayMetrics().density);
         gd.setColor(on ? UI_ACCENT : UI_TOP);
@@ -3138,7 +3138,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         for (GeneralData g : GeneralData.ALL) {
             if (g != null && g.id == id && g.name != null && !g.name.isEmpty()) return g.name;
         }
-        return "将领" + id;
+        return "General" + id;
     }
 
     /** 批量设置：只把「选了值」的字段写到所有选中格的兵种上（其余字段保留原值）。 */
@@ -3212,7 +3212,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         back.setOnClickListener(v -> { try { exitBatchPage(); } catch (Throwable t) { android.util.Log.e("BATCH","exit",t); } });
         top.addView(back, new LinearLayout.LayoutParams(-2, 40 * d));
         TextView title = new TextView(this);
-        title.setText("  批量设置");
+        title.setText("  Toplu ayar");
         title.setTextSize(16);
         title.setTextColor(UI_TEXT);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -3236,7 +3236,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             if (!mapData.multiSelectMode && mapData.selectedBlocks != null) mapData.selectedBlocks.clear();
             hexMapView.refresh();
             refreshBatchPageUi();
-            Toast.makeText(this, mapData.multiSelectMode ? "多选：开（在地图上拖动框选）" : "多选：关",
+            Toast.makeText(this, mapData.multiSelectMode ? "Çoklu seçim: açık (haritada sürükle)" : "Çoklu seçim: kapalı",
                     Toast.LENGTH_SHORT).show();
         });
         left.addView(batchMultiBtn, new LinearLayout.LayoutParams(-2, 42 * d));
@@ -3246,7 +3246,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         tl.setTextColor(UI_TEXT_DIM);
         tl.setPadding(0, 10 * d, 0, 4 * d);
         left.addView(tl);
-        String[] tNames = {"地块", "兵种", "城市"};
+        String[] tNames = {"Kare", "Birlik", "Şehir"};
         batchTargetBtns = new Button[3];
         for (int i = 0; i < 3; i++) {
             final int ti = i;
@@ -3315,7 +3315,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         pHead.setOrientation(LinearLayout.HORIZONTAL);
         pHead.setGravity(Gravity.CENTER_VERTICAL);
         TextView pTitle = new TextView(this);
-        pTitle.setText("⠿ 批量设置");
+        pTitle.setText("⠿ Toplu ayar");
         final TextView pTitleRef = pTitle;
         pTitle.setTextSize(13);
         pTitle.setTextColor(UI_TEXT);
@@ -3354,7 +3354,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             }
         });
         // 占位按钮（按你要求：先不接功能）
-        String[] fnNames = {"兵种", "将领", "等级", "编制", "归属", "血量", "城市血量", "删除",
+        String[] fnNames = {"Birlik", "General", "Seviye", "Düzen", "Sahiplik", "Can", "Şehir canı", "Sil",
                             "建筑类型", "关键据点", "方向", "移动力"};
         int[] fnColors = {0xFF2563EB, 0xFF7C3AED, 0xFF0891B2, 0xFF0891B2,
                           0xFF0EA5E9, 0xFFDC2626, 0xFF059669, 0xFF991B1B,
@@ -3429,7 +3429,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             if (hexMapView != null) hexMapView.refresh();
             refreshBatchPageUi();
             Toast.makeText(this, (what == 0 ? "全选" : what == 1 ? "反选" : "清空") +
-                    "：已选 " + mapData.selectedBlocks.size() + " 格", Toast.LENGTH_SHORT).show();
+                    "：已选 " + mapData.selectedBlocks.size() + " kare", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             Toast.makeText(this, "操作失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
         }
@@ -3439,7 +3439,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
     private void onBatchFunction(int which) {
         int nSel = (mapData != null && mapData.selectedBlocks != null) ? mapData.selectedBlocks.size() : 0;
         if (mapData == null || nSel == 0) {
-            Toast.makeText(this, "先框选格子（左侧点「多选：关」打开多选，再在地图上点/拖）",
+            Toast.makeText(this, "Önce kare seç (soldan çoklu seçimi aç, haritaya dokun ya da sürükle)",
                     Toast.LENGTH_LONG).show();
             return;
         }
@@ -3447,7 +3447,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         for (int i = 0; i < vals.length; i++) vals[i] = -1;
         switch (which) {
             case 0:   // 兵种 u8@0x2
-                showArmyPicker(id -> { vals[1] = id; applyBatchArmy(vals, "兵种"); });
+                showArmyPicker(id -> { vals[1] = id; applyBatchArmy(vals, "Birlik"); });
                 break;
             case 1:   // 将领：★ 不能只写将领字段（游戏读军衔/技能等配套字段，不一致会闪退）
                 //   做法：如果本图里已有「同一个将领」的兵种，就把它的整套将领字段块当模板复制过去
@@ -3473,17 +3473,17 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 String[] lv = new String[11];
                 for (int i = 0; i <= 10; i++) lv[i] = String.valueOf(i);
                 new AlertDialog.Builder(this, R.style.DarkDialog).setTitle("批量设置等级")
-                        .setItems(lv, (dd, w) -> { vals[2] = w; applyBatchArmy(vals, "等级"); }).show();
+                        .setItems(lv, (dd, w) -> { vals[2] = w; applyBatchArmy(vals, "Seviye"); }).show();
                 break;
             }
             case 3: { // 编制 u8@0x4
                 String[] fm = {"1", "2", "3", "4"};
                 new AlertDialog.Builder(this, R.style.DarkDialog).setTitle("批量设置编制")
-                        .setItems(fm, (dd, w) -> { vals[3] = w + 1; applyBatchArmy(vals, "编制"); }).show();
+                        .setItems(fm, (dd, w) -> { vals[3] = w + 1; applyBatchArmy(vals, "Düzen"); }).show();
                 break;
             }
             case 4:   // 归属：按地块写 belongs（不是兵种字段）
-                showLegionPicker("批量设置归属", lg -> {
+                showLegionPicker("Toplu sahiplik ayarla", lg -> {
                     int wrote = 0;
                     history.save(mapData, "批量归属");
                     for (int idx : new java.util.ArrayList<>(mapData.selectedBlocks)) {
@@ -3498,7 +3498,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                         } catch (Exception ignored) { }
                     }
                     hexMapView.refresh(); updateInfo(); refreshBatchPageUi();
-                    Toast.makeText(this, "已设置归属：" + wrote + " 格", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Sahiplik ayarlandı: " + wrote + " kare", Toast.LENGTH_SHORT).show();
                 });
                 break;
             case 5: { // 血量：加成@0xA / 当前@0xC / 上限@0xE
@@ -3539,7 +3539,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 l2.setPadding(18 * d2, 6 * d2, 18 * d2, 6 * d2);
                 final EditText mv = addNumRowLight(l2, "移动力", 8);
                 new AlertDialog.Builder(this, R.style.DarkDialog).setTitle("批量设置移动力").setView(l2)
-                        .setNegativeButton("取消", null)
+                        .setNegativeButton("İptal", null)
                         .setPositiveButton("应用", (dd, w) -> {
                             vals[5] = parseIntSafe(mv, 8);
                             applyBatchArmy(vals, "移动力");
@@ -3550,8 +3550,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 new AlertDialog.Builder(this, R.style.DarkDialog)
                         .setTitle("删除选中格的兵种？")
                         .setMessage("将删除框选的 " + mapData.selectedBlocks.size() + " 格上的所有兵种，可撤销。")
-                        .setNegativeButton("取消", null)
-                        .setPositiveButton("删除", (dd, w) -> {
+                        .setNegativeButton("İptal", null)
+                        .setPositiveButton("Sil", (dd, w) -> {
                             try {
                                 history.save(mapData, "批量删除兵种");
                                 // 收集要删的记录（按序号从大到小删，避免序号错位）
@@ -3583,7 +3583,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
     private void applyBatchBuildingField(int off, int value, String what) {
         if (mapData == null || mapData.buildings == null || mapData.selectedBlocks == null) return;
         try {
-            history.save(mapData, "批量设置" + what);
+            history.save(mapData, "Toplu ayarla" + what);
             int n = 0;
             for (MapData.Building b : new java.util.ArrayList<>(mapData.buildings)) {
                 if (b == null || b.raw == null) continue;
@@ -3612,7 +3612,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         try {
             int selCount = mapData.selectedBlocks == null ? 0 : mapData.selectedBlocks.size();
             int armyTotal = mapData.armies == null ? 0 : mapData.armies.size();
-            history.save(mapData, "批量设置" + what);
+            history.save(mapData, "Toplu ayarla" + what);
             int n = applyArmyFieldsPartial(vals);
             hexMapView.refresh(); updateInfo(); refreshBatchPageUi();
             int failed = lastBatchFail; lastBatchFail = 0;
@@ -3646,7 +3646,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
     private void applyBatchRawBlock(byte[] tpl, final int fromOff, final int len, String what) {
         if (mapData == null || mapData.armies == null || mapData.selectedBlocks == null) return;
         try {
-            history.save(mapData, "批量设置" + what);
+            history.save(mapData, "Toplu ayarla" + what);
             int n = 0, fail = 0;
             for (MapData.Army a : new java.util.ArrayList<>(mapData.armies)) {
                 if (a == null || a.raw == null) continue;
@@ -3680,12 +3680,12 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         final EditText c = addNumRowLight(l, "当前血量", 100);
         final EditText x = addNumRowLight(l, "血量上限", 100);
         new AlertDialog.Builder(this, R.style.DarkDialog).setTitle("批量设置血量").setView(l)
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .setPositiveButton("应用", (dd, w) -> {
                     vals[8] = parseIntSafe(a, 100);
                     vals[9] = parseIntSafe(c, 100);
                     vals[10] = parseIntSafe(x, 100);
-                    applyBatchArmy(vals, "血量");
+                    applyBatchArmy(vals, "Can");
                 }).show();
     }
 
@@ -3705,7 +3705,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         final EditText c = addNumRowLight(l, "当前血量", 100);
         final EditText x = addNumRowLight(l, "血量上限", 100);
         new AlertDialog.Builder(this, R.style.DarkDialog).setTitle("批量设置城市血量").setView(l)
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .setPositiveButton("应用", (dd, w) -> {
                     history.save(mapData, "批量城市血量");
                     int n = 0;
@@ -3892,7 +3892,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         batchPage.setVisibility(View.VISIBLE);
         if (hexMapView != null) hexMapView.setSelectTargetFilter(batchSelectTarget);
         try { refreshBatchPageUi(); } catch (Exception ignored) { }
-        Toast.makeText(this, "已进入批量设置：左侧打开「多选」，在地图上点选/框选格子", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "Toplu ayar: soldan çoklu seçimi aç, haritada kare seç", Toast.LENGTH_LONG).show();
     }
 
     /** 退出批量设置页：还原顶栏/左栏/创造条，并清掉多选。 */
@@ -3917,11 +3917,11 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         int n = (mapData != null && mapData.selectedBlocks != null) ? mapData.selectedBlocks.size() : 0;
         boolean ms = mapData != null && mapData.multiSelectMode;
         if (batchMultiBtn != null) {
-            batchMultiBtn.setText(ms ? "多选：开" : "多选：关");
+            batchMultiBtn.setText(ms ? "Çoklu seçim: açık" : "Çoklu seçim: kapalı");
             batchMultiBtn.setBackgroundColor(ms ? UI_ACCENT : 0xFF4B5563);
         }
         if (batchTargetBtns != null) {
-            String[] names = {"地块", "兵种", "城市"};
+            String[] names = {"Kare", "Birlik", "Şehir"};
             for (int i = 0; i < batchTargetBtns.length; i++) {
                 boolean on = (i == batchSelectTarget);
                 android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
@@ -3933,7 +3933,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 batchTargetBtns[i].setText(names[i]);
             }
         }
-        if (batchCountTv != null) batchCountTv.setText("已选 " + n + " 格");
+        if (batchCountTv != null) batchCountTv.setText("已选 " + n + " kare");
         // ★ 按框选目标显示对应按钮：地块→全部；兵种→只显示兵种类+通用；城市→只显示建筑类+通用
         if (batchFnBtns != null && batchPanel != null) {
             for (int i = 0; i < batchFnBtns.length && i < BATCH_FN_CAT.length; i++) {
@@ -3959,7 +3959,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         if (batchPanel != null && batchPanel.getChildCount() > 0) {
             try {
                 LinearLayout hd = (LinearLayout) batchPanel.getChildAt(0);
-                ((TextView) hd.getChildAt(0)).setText("⠿ 批量设置（" + n + " 格）");
+                ((TextView) hd.getChildAt(0)).setText("⠿ Toplu ayar (" + n + " 格）");
             } catch (Exception ignored) { }
         }
         if (batchPanel != null) batchPanel.setVisibility(n >= 1 ? View.VISIBLE : View.GONE);
@@ -3972,10 +3972,10 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             new AlertDialog.Builder(this, R.style.DarkDialog)
                     .setTitle("还没框选格子")
                     .setMessage("批量设置需要先框选一片格子。\n现在打开「多选」吗？打开后在地图上拖动即可框选。")
-                    .setNegativeButton("取消", null)
-                    .setPositiveButton("打开多选", (d, w) -> {
+                    .setNegativeButton("İptal", null)
+                    .setPositiveButton("Çoklu seçimi aç", (d, w) -> {
                         if (mapData == null || !mapData.multiSelectMode) toggleMultiSelect();
-                        Toast.makeText(this, "多选已打开：在地图上拖动框选一片，再点「批量设置」",
+                        Toast.makeText(this, "Çoklu seçim açık: haritada sürükle, sonra \"Toplu ayarla\"ya bas",
                                 Toast.LENGTH_LONG).show();
                     })
                     .show();
@@ -3990,7 +3990,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding(18 * density, 6 * density, 18 * density, 6 * density);
         TextView tip = new TextView(this);
-        tip.setText("已框选 " + nSel + " 格。只改你动过的项，没动的保持原样。");
+        tip.setText("Seçildi: " + nSel + " 格。只改你动过的项，没动的保持原样。");
         tip.setTextSize(12);
         tip.setTextColor(UI_TEXT_DIM);
         tip.setPadding(0, 0, 0, 8 * density);
@@ -3998,38 +3998,38 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
 
         // 兵种
         final Button[] armyB = new Button[1];
-        armyB[0] = batchRow(l, density, "兵种", "点击选择", () -> showArmyPicker(id -> {
+        armyB[0] = batchRow(l, density, "Birlik", "点击选择", () -> showArmyPicker(id -> {
             vals[1] = id;                              // 兵种 u8@0x2 = ARMY_FIELDS[1]
             ArmyConfig c = ArmyConfig.byArmy(id);
             armyB[0].setText(id + (c != null ? " " + c.name : ""));
         }));
         // 将领（带搜索）
         final Button[] genB = new Button[1];
-        genB[0] = batchRow(l, density, "将领", "搜索选择", () -> showGeneralPicker(g -> {
+        genB[0] = batchRow(l, density, "General", "搜索选择", () -> showGeneralPicker(g -> {
             vals[11] = g;                              // 将领 u16@0x10 = ARMY_FIELDS[11]
             genB[0].setText(generalNameOf(g));
         }));
         // 等级 / 编制 / 血量
         final int[] lvSel = {0}, fmSel = {0};
-        l.addView(batchSpinner(l, density, "等级", new String[]{"不改", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"},
+        l.addView(batchSpinner(l, density, "Seviye", new String[]{"不改", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"},
                 p -> lvSel[0] = p));                   // 等级 u8@0x3
-        l.addView(batchSpinner(l, density, "编制", new String[]{"不改", "1", "2", "3", "4"},
+        l.addView(batchSpinner(l, density, "Düzen", new String[]{"不改", "1", "2", "3", "4"},
                 p -> fmSel[0] = p));                   // 编制 u8@0x4
         final EditText hpA = addNumRowLight(l, "血量加成（留空=不改）", -1);
         final EditText hpC = addNumRowLight(l, "当前血量（留空=不改）", -1);
         final EditText hpX = addNumRowLight(l, "血量上限（留空=不改）", -1);
 
         new AlertDialog.Builder(this, R.style.DarkDialog)
-                .setTitle("批量设置（" + nSel + " 格）")
+                .setTitle("Toplu ayar (" + nSel + " 格）")
                 .setView(l)
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .setPositiveButton("应用到全部选中", (d, w) -> {
                     if (lvSel[0] > 0) vals[2] = lvSel[0] - 1;          // 等级 u8@0x3 = ARMY_FIELDS[2]
                     if (fmSel[0] > 0) vals[3] = fmSel[0];              // 编制 u8@0x4 = ARMY_FIELDS[3]
                     if (hpA.getText().length() > 0) vals[8] = parseIntSafe(hpA, -1);   // 血量加成 @0xA
                     if (hpC.getText().length() > 0) vals[9] = parseIntSafe(hpC, -1);   // 当前血量 @0xC
                     if (hpX.getText().length() > 0) vals[10] = parseIntSafe(hpX, -1);  // 血量上限 @0xE
-                    history.save(mapData, "批量设置");
+                    history.save(mapData, "Toplu ayarla");
                     int n = applyArmyFieldsPartial(vals);
                     hexMapView.refresh(); updateInfo();
                     Toast.makeText(this, "已批量设置 " + n + " 个兵种", Toast.LENGTH_LONG).show();
@@ -4114,14 +4114,14 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         java.util.List<String> nameList = new java.util.ArrayList<>();
         Map<Integer, Bitmap> thumbs = new java.util.HashMap<>();
         idList.add(-3);                       // ★ 跟随地块归属（值 -3）
-        nameList.add("跟随地块归属");
+        nameList.add("Karenin sahibini izle");
         idList.add(0xFFFF);
-        nameList.add("中立（无归属）");
+        nameList.add("Tarafsız (sahipsiz)");
         if (mapData.legions != null) {
             for (int i = 0; i < mapData.legions.size(); i++) {
                 int country = mapData.legions.get(i).country;
                 idList.add(i);
-                nameList.add("军团" + (i + 1) + "　" + CountryData.name(country));
+                nameList.add("Lejyon" + (i + 1) + "　" + CountryData.name(country));
                 if (flagIcons != null) thumbs.put(i, flagIcons.get(country));
             }
         }
@@ -4144,11 +4144,11 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
     /** 军团号的显示名。 */
     private String legionLabel(int lg) {
         if (lg == -3) return "跟随地块";
-        if (lg == 0xFFFF) return "中立";
+        if (lg == 0xFFFF) return "Tarafsız";
         if (mapData != null && mapData.legions != null && lg >= 0 && lg < mapData.legions.size()) {
-            return "军团" + (lg + 1) + " " + CountryData.name(mapData.legions.get(lg).country);
+            return "Lejyon" + (lg + 1) + " " + CountryData.name(mapData.legions.get(lg).country);
         }
-        return "军团" + (lg + 1);
+        return "Lejyon" + (lg + 1);
     }
 
     /** 该格是不是海洋（组1）。 */
@@ -4313,8 +4313,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle("设置")
                 .setView(sv)
-                .setNegativeButton("关闭", null)
-                .setPositiveButton("保存", (d, w) -> {
+                .setNegativeButton("Kapat", null)
+                .setPositiveButton("Kaydet", (d, w) -> {
                     musicEnabled = cbMusic.isChecked();
                     sfxEnabled = cbSfx.isChecked();
                     getSharedPreferences("wc4_editor_prefs", MODE_PRIVATE).edit()
@@ -4332,8 +4332,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     if (hexMapView != null) hexMapView.setQualityScale(qVals[qi]);
                     getSharedPreferences("wc4_editor_prefs", MODE_PRIVATE).edit()
                             .putFloat("quality_scale", qVals[qi]).apply();
-                    Toast.makeText(this, "设置已保存｜音乐" + (musicEnabled ? "开" : "关")
-                            + "　音效" + (sfxEnabled ? "开" : "关")
+                    Toast.makeText(this, "设置已保存｜音乐" + (musicEnabled ? "açık" : "kapalı")
+                            + "　音效" + (sfxEnabled ? "açık" : "kapalı")
                             + "　画质" + qNames[qi], Toast.LENGTH_SHORT).show();
                 })
                 .show();
@@ -4350,7 +4350,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 hexMapView.isShowLabels(),
                 hexMapView.isShowCityNames(),
         };
-        String[] names = {"地形贴图", "建筑", "兵种", "国旗", "将领", "设施", "省区编号", "城市名字"};
+        String[] names = {"地形贴图", "Bina", "Birlik", "国旗", "General", "设施", "省区编号", "城市名字"};
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding(28, 12, 28, 12);
@@ -4370,7 +4370,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         AlertDialog.Builder b = new AlertDialog.Builder(this, R.style.DarkDialog);
         b.setTitle("显示设置");
         b.setView(sv);
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         b.setPositiveButton("应用", (d, w) -> {
             // ★ 只遍历前 cur.length 个复选框！这个 LinearLayout 后面还挂了「画质」标题和单选组，
             //   按 getChildCount() 遍历会把 TextView/RadioGroup 强转成 CheckBox → ClassCastException 崩溃。
@@ -4415,7 +4415,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     tv.setPadding(20, 20, 20, 20);
                     sv.addView(tv);
                     b.setView(sv);
-                    b.setPositiveButton("关闭", (d, w) -> {});
+                    b.setPositiveButton("Kapat", (d, w) -> {});
                     b.show();
                 } catch (Exception ignored) {}
             });
@@ -4877,7 +4877,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                             .remove("game_assets_path").apply();
                     reloadGameData();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .setPositiveButton("保存并重读", (dd, w) -> {
                     gameAssetsPath = et.getText().toString().trim();
                     getSharedPreferences("wc4_editor_prefs", MODE_PRIVATE).edit()
@@ -5371,7 +5371,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         b.setTitle("选择城市名（共 " + names.size() + " 个）");
         b.setView(root);
         b.setNeutralButton("清除（未命名）", (d, w) -> onPick.accept(0));
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         final AlertDialog dlg = b.create();
         dlg.show();
         lv.setOnItemClickListener((p, v, pos, id) -> {
@@ -5445,7 +5445,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                         Toast.makeText(this, "补名失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
                     }
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .show();
     }
 
@@ -5573,10 +5573,10 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         fileLabel.setGravity(Gravity.CENTER);
         fileLabel.setPadding(4, 0, 4, 4);
         leftPanel.addView(fileLabel);
-        Button floatOpen = makeFloatBtn("打开", 0xFF1E5FA8);
+        Button floatOpen = makeFloatBtn("Aç", 0xFF1E5FA8);
         floatOpenBtn = floatOpen;
         floatOpen.setOnClickListener(v -> openFile());
-        Button floatSave = makeFloatBtn("保存", 0xFF1E5FA8);
+        Button floatSave = makeFloatBtn("Kaydet", 0xFF1E5FA8);
         floatSaveBtn = floatSave;
         floatSave.setOnClickListener(v -> saveFile());
         leftPanel.addView(floatOpen);
@@ -5712,7 +5712,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         cropConfirmBtn.setPadding(10 * density, 0, 10 * density, 0);
         cropConfirmBtn.setOnClickListener(v -> applyCrop());
         cropCancelBtn = new Button(this);
-        cropCancelBtn.setText("取消");
+        cropCancelBtn.setText("İptal");
         cropCancelBtn.setTextSize(11);
         cropCancelBtn.setTextColor(Color.WHITE);
         cropCancelBtn.setBackgroundColor(Color.parseColor("#e11d48"));
@@ -5760,7 +5760,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
 
         // ★ 框选后地图上直接浮出「批量设置 N 格」胶囊（选完就能点，不用去翻数据面板）
         batchChip = new Button(this);
-        batchChip.setText("批量设置");
+        batchChip.setText("Toplu ayarla");
         batchChip.setTextSize(12);
         batchChip.setAllCaps(false);
         batchChip.setTextColor(Color.WHITE);
@@ -5808,7 +5808,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         dpHdr.addView(dpTitle);
         // 多选开关：打开后点/拖地图格子即框选，改兵种数据会批量应用到所有选中格的兵种
         multiSelectBtn = new Button(this);
-        multiSelectBtn.setText("多选：关");
+        multiSelectBtn.setText("Çoklu seçim: kapalı");
         multiSelectBtn.setTextSize(11);
         multiSelectBtn.setTextColor(Color.WHITE);
         multiSelectBtn.setAllCaps(false);
@@ -5860,7 +5860,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         cityTab.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         cityTab.setPadding(0, 8 * density, 0, 2 * density);
         dataCityTabTv = new TextView(this);
-        dataCityTabTv.setText("城市");
+        dataCityTabTv.setText("Şehir");
         dataCityTabTv.setTextSize(13);
         dataCityTabTv.setTextColor(0xFF9ca3af);
         dataCityTabTv.setGravity(Gravity.CENTER);
@@ -5895,7 +5895,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         mineTab.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
         mineTab.setPadding(0, 8 * density, 0, 2 * density);
         dataMineTabTv = new TextView(this);
-        dataMineTabTv.setText("地雷");
+        dataMineTabTv.setText("Mayın");
         dataMineTabTv.setTextSize(13);
         dataMineTabTv.setTextColor(0xFF9ca3af);
         dataMineTabTv.setGravity(Gravity.CENTER);
@@ -6134,7 +6134,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         titleLp.bottomMargin = (int) (gap * 1.4f);
         col.addView(title, titleLp);
 
-        String[] labels = {"打开战役 stage", "打开征服", "新建战役", "打开地图", "BTL战役库"};
+        String[] labels = {"Sefer bölümü aç", "Fetih aç", "新建战役", "Harita aç", "BTL战役库"};
         for (int i = 0; i < labels.length; i++) {
             final int idx = i;
             Button btn = new Button(this);
@@ -6582,7 +6582,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         bar.setGravity(Gravity.CENTER_VERTICAL);
 
         // 撤销按钮；音乐/音效与打开/保存已移到左侧浮动按钮
-        undoBtn = makeTopBtn("撤销");
+        undoBtn = makeTopBtn("Geri al");
         undoBtn.setOnClickListener(v -> {
             if (mapData==null||!history.canUndo()) return;
             String label = history.undo(mapData);
@@ -6603,7 +6603,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         bar.addView(createBtn); bar.addView(spacer(4));
 
         // 工具栏可横向滑动，手机窄屏时所有操作均可访问。
-        String[] labels = {"新建BTL","编辑器","地图功能","视图","批量设置"};
+        String[] labels = {"Yeni BTL","编辑器","Harita işlevleri","视图","Toplu ayarla"};
         for (int i = 0; i < labels.length; i++) {
             final int a = i;
             Button btn = makeTopBtn(labels[i]);
@@ -6760,7 +6760,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
     private void showMapToolsPanel() {
         if (mapData == null) { Toast.makeText(this, "请先加载地图", Toast.LENGTH_SHORT).show(); return; }
         final View[] ref = new View[1];
-        LinearLayout card = buildPanelCard("地图功能",
+        LinearLayout card = buildPanelCard("Harita işlevleri",
                 "当前地图：" + mapData.width + "×" + mapData.height, () -> dismissPanel(ref[0]));
         String[] names = {"导入底图…", "校验并修复…", "扩展地图…", "截取地图…", "随机外观（全局）…", "省区功能…",
                 "城市名补全…"};
@@ -6804,7 +6804,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         oaRow.setOrientation(LinearLayout.HORIZONTAL);
         oaRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView oaLb = new TextView(this);
-        oaLb.setText("归属着色");
+        oaLb.setText("Sahiplik rengi");
         oaLb.setTextSize(12);
         oaLb.setTextColor(UI_TEXT_DIM);
         oaLb.setPadding(4 * density, 0, 10 * density, 0);
@@ -6812,7 +6812,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         for (int mi = 0; mi < 2; mi++) {
             final boolean isBlock = (mi == 0);
             Button mb = new Button(this);
-            mb.setText(isBlock ? "地块" : "半透明");
+            mb.setText(isBlock ? "Kare" : "半透明");
             mb.setTextSize(13);
             mb.setAllCaps(false);
             mb.setPadding(0, 0, 0, 0);
@@ -6861,7 +6861,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         final View[] ref = new View[1];
         final int sel = mapData.selectedBlocks == null ? 0 : mapData.selectedBlocks.size();
         String sub = (mapData.provinceBrushSeed >= 0)
-                ? ("目标省区：代表格 " + coordText(mapData.provinceBrushSeed) + "　面积 " + countProvinceCells(mapData.provinceBrushSeed) + " 格")
+                ? ("目标省区：代表格 " + coordText(mapData.provinceBrushSeed) + "　面积 " + countProvinceCells(mapData.provinceBrushSeed) + " kare")
                 : "目标省区：未选（先点「取省」或在下面列表里选一个）";
         LinearLayout card = buildPanelCard("省区功能", sub, () -> dismissPanel(ref[0]));
 
@@ -6986,7 +6986,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             int shown = 0;
             for (java.util.Map.Entry<Integer, Integer> e : byRep.entrySet()) {
                 if (shown++ >= 60) break;
-                Button row = makePanelBtn("代表格 " + coordText(e.getKey()) + "　" + e.getValue() + " 格",
+                Button row = makePanelBtn("代表格 " + coordText(e.getKey()) + "　" + e.getValue() + " kare",
                         e.getKey() == mapData.provinceBrushSeed ? 0xFF166534 : 0xFF232B3D);
                 final int rep = e.getKey();
                 row.setOnClickListener(v -> {
@@ -7151,7 +7151,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                         + "\n窗口：" + binW + "×" + (binH - 4) + "（截取 X=0 Y=2）"
                         + "\n\n地图序号（对应 def_map.xml 里的 id）：")
                 .setView(et)
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .setPositiveButton("生成", (d, w) -> {
                     int mapId;
                     try {
@@ -7229,7 +7229,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             currentFileName = "扩展地图_" + nw + "x" + nh + ".btl";
             Toast.makeText(this, "已扩展为 " + nw + "x" + nh, Toast.LENGTH_SHORT).show();
         });
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         b.show();
     }
 
@@ -7280,7 +7280,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 Toast.makeText(this, "扩展出错: " + ex.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         b.show();
     }
 
@@ -7370,7 +7370,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         AlertDialog dlg = new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle("扩展地图（当前 " + mapData.width + "×" + mapData.height + "）")
                 .setView(l)
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .setPositiveButton("下一步：选填充地形", null)
                 .create();
         dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -7682,7 +7682,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle("无损扩图（底图 + 窗口）")
                 .setItems(dirs, (d, which) -> losslessAskDistance(codes[which]))
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .show();
     }
 
@@ -7703,8 +7703,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                         + "当前窗口 " + mapData.width + "×" + mapData.height
                         + "　底图 " + (bin == null ? "?" : bin[0] + "×" + bin[1]))
                 .setView(et)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("下一步", (d, w) -> {
+                .setNegativeButton("İptal", null)
+                .setPositiveButton("İleri", (d, w) -> {
                     int n;
                     try {
                         n = Integer.parseInt(et.getText().toString().trim());
@@ -7720,7 +7720,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                             .setTitle("新格填充地形")
                             .setItems(new String[]{"海洋", "陆地（平原）"}, (dd, which) ->
                                     doLosslessExpand(dir, nn, which == 0 ? 1 : 0, which == 0 ? 0 : 0xFF))
-                            .setNegativeButton("取消", null)
+                            .setNegativeButton("İptal", null)
                             .show();
                 }).show();
     }
@@ -7854,7 +7854,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         hexMapView.refresh();
         updateInfo();
         Toast.makeText(this, "已按图生成地形 · " + mode + "\n海洋 " + sea + " 格，陆地（平原）" + land
-                + " 格" + (other > 0 ? "，未识别保持原样 " + other + " 格" : ""),
+                + " kare" + (other > 0 ? "，未识别保持原样 " + other + " kare" : ""),
                 Toast.LENGTH_LONG).show();
     }
 
@@ -8086,7 +8086,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             colorBlock.setBackgroundColor(lg.color);
             row.addView(colorBlock);
             TextView tv = new TextView(this);
-            tv.setText("  军团" + (i + 1) + "：" + CountryData.name(lg.country)
+            tv.setText("  Lejyon" + (i + 1) + "：" + CountryData.name(lg.country)
                     + "（国家ID " + lg.country + "｜序号" + lg.seq + " 阵营" + lg.faction
                     + " 控制" + lg.control + "）");
             tv.setTextSize(15);
@@ -8129,7 +8129,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 Toast.makeText(this, "国家 ID 必须是数字", Toast.LENGTH_SHORT).show();
             }
         });
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         b.show();
     }
 
@@ -8201,7 +8201,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 legionDetailOverlay.setVisibility(View.GONE);
                 Toast.makeText(this, "军团已更新", Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         // 「保存修改」按钮已删除：界面建好后把自动保存挂到所有字段（下拉即时 / 输入框边打边存）
@@ -8396,7 +8396,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 buildingDetailOverlay.setVisibility(View.GONE);
                 Toast.makeText(this, "城市已更新", Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         // 「保存修改」按钮已删除：界面建好后把自动保存挂到所有字段（下拉即时 / 输入框边打边存）
@@ -8456,7 +8456,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             case 43: return "堡垒";
             case 44: return "据点";
             case 45: return "工厂";
-            default: return "建筑" + type;
+            default: return "Bina" + type;
         }
     }
 
@@ -8789,7 +8789,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 row.addView(use, new LinearLayout.LayoutParams((int) (64 * dp), (int) (34 * dp)));
             }
             Button del = new Button(this);
-            del.setText("删除");
+            del.setText("Sil");
             del.setTextSize(12);
             del.setTextColor(Color.WHITE);
             del.setAllCaps(false);
@@ -8800,8 +8800,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             del.setOnClickListener(v -> new AlertDialog.Builder(this, R.style.DarkDialog)
                     .setTitle("删除模组")
                     .setMessage("确定删除已导入的「" + name + "」素材？（手机上的原始模组文件夹不受影响）")
-                    .setNegativeButton("取消", null)
-                    .setPositiveButton("删除", (d2, w2) -> {
+                    .setNegativeButton("İptal", null)
+                    .setPositiveButton("Sil", (d2, w2) -> {
                         com.xckeji.bj.mod.ModAssets.delete(this, name);
                         reloadAssetsAfterModChange();
                         renderModPage();
@@ -9000,7 +9000,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             Toast.makeText(this, "已打开模组地图：" + e.name + binNote + "\n保存时会覆盖回模组并自动备份",
                     Toast.LENGTH_LONG).show();
         } catch (Exception ex) {
-            Toast.makeText(this, "打开失败：" + ex.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Açılamadı: " + ex.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -9012,7 +9012,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
     private FrameLayout baseDataOverlay;
     private LinearLayout baseDataSectionHost;
     private final Button[] baseDataTabs = new Button[9];
-    private static final String[] BASE_DATA_TAB_NAMES = {"BTL 主数据", "军团列表", "国家配置", "事件",
+    private static final String[] BASE_DATA_TAB_NAMES = {"BTL 主数据", "Lejyon listesi", "Ülke ayarları", "事件",
             "国家数据", "方案", "援军", "空袭", "陷阱"};
     // 4 个新段的编辑状态（-1 = 在列表；否则正在编辑该序号）
     private int sectionWhich = 5, sectionEditIdx = -1;
@@ -9040,18 +9040,18 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             {"方案编号", "u32", "0x0"}, {"终结事件", "u32", "0x4"},
             {"触发回合", "u32", "0x8"}, {"目标地块", "u32", "0xC"}};
     private static final String[][] REINF_FIELDS = {
-            {"坐标", "u16", "0x0"}, {"爆兵事件", "u16", "0x2"}, {"兵种", "u16", "0x4"}, {"未知0x6", "u16", "0x6"},
-            {"等级", "u16", "0x8"}, {"目标", "u16", "0xA"}, {"编制", "u16", "0xC"}, {"死亡事件", "u16", "0xE"},
+            {"坐标", "u16", "0x0"}, {"爆兵事件", "u16", "0x2"}, {"Birlik", "u16", "0x4"}, {"未知0x6", "u16", "0x6"},
+            {"Seviye", "u16", "0x8"}, {"目标", "u16", "0xA"}, {"Düzen", "u16", "0xC"}, {"死亡事件", "u16", "0xE"},
             {"行为", "u16", "0x10"}, {"血量比率", "u16", "0x12"}, {"朝向", "u16", "0x14"}, {"当前血量%", "u16", "0x16"},
-            {"状态1", "u16", "0x18"}, {"状态2", "u16", "0x1A"}, {"将领", "u32", "0x1C"}, {"军衔", "u32", "0x20"},
+            {"状态1", "u16", "0x18"}, {"状态2", "u16", "0x1A"}, {"General", "u32", "0x1C"}, {"军衔", "u32", "0x20"},
             {"HP等级", "u32", "0x24"}, {"技能一", "u32", "0x28"}, {"技能二", "u32", "0x2C"}, {"技能三", "u32", "0x30"},
             {"技能四", "u32", "0x34"}, {"技能五", "u32", "0x38"}, {"胸章1", "u32", "0x3C"}, {"胸章2", "u32", "0x40"},
             {"胸章3", "u32", "0x44"}, {"所属军团", "u32", "0x48"}, {"出现回合", "u32", "0x4C"},
             {"勋章一", "u32", "0x50"}, {"勋章二", "u32", "0x54"}, {"勋章三", "u32", "0x58"},
             {"勋带一", "u32", "0x5C"}, {"勋带二", "u32", "0x60"}, {"勋带三", "u32", "0x64"}};
     private static final String[][] AIR_FIELDS = {
-            {"坐标", "u32", "0x0"}, {"兵种", "u16", "0x4"}, {"兵种等级", "u16", "0x6"},
-            {"弹药", "u32", "0x8"}, {"军团", "u32", "0xC"}, {"回合", "u32", "0x10"}};
+            {"坐标", "u32", "0x0"}, {"Birlik", "u16", "0x4"}, {"兵种等级", "u16", "0x6"},
+            {"弹药", "u32", "0x8"}, {"Lejyon", "u32", "0xC"}, {"回合", "u32", "0x10"}};
     private static final String[][] TRAP_FIELDS = {
             {"坐标", "u16", "0x0"}, {"所属军团", "u16", "0x2"}, {"陷阱编制", "u8", "0x4"},
             {"陷阱血量", "u8", "0x6"}, {"类型(33地雷/34水雷)", "u8", "0x8"}};
@@ -9109,7 +9109,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             new AlertDialog.Builder(this, R.style.DarkDialog)
                     .setTitle("清空全部" + sectionTitle(which))
                     .setMessage("确定删除全部 " + count + " 条" + sectionTitle(which) + "？")
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton("İptal", null)
                     .setPositiveButton("清空", (d2, w2) -> {
                         try {
                             for (int i = 0; i < count; i++) FileParser.removeRecord(mapData, which, 0);
@@ -9173,7 +9173,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             row.addView(lb);
 
             final int cur = readArmyField(rec, off, type);
-            if (name.equals("兵种")) {
+            if (name.equals("Birlik")) {
                 Button b = new Button(this);
                 ArmyConfig ac = ArmyConfig.byArmy(cur);
                 b.setText(cur + (ac != null ? " " + ac.name : ""));
@@ -9185,7 +9185,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     b.setText(id + (nc != null ? " " + nc.name : ""));
                 }));
                 row.addView(b);
-            } else if (name.contains("军团")) {
+            } else if (name.contains("Lejyon")) {
                 Button b = new Button(this);
                 b.setText(cur + "　" + legionLabel(cur >= 0xFFFF ? 0xFFFF : cur));
                 b.setTextSize(11);
@@ -9207,7 +9207,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     @Override public void onNothingSelected(android.widget.AdapterView<?> p) { }
                 });
                 row.addView(sp);
-            } else if (name.equals("编制") || name.equals("陷阱编制") || name.equals("等级") || name.equals("兵种等级")) {
+            } else if (name.equals("Düzen") || name.equals("陷阱编制") || name.equals("Seviye") || name.equals("兵种等级")) {
                 String[] opts = name.equals("陷阱编制") ? new String[]{"0", "1", "2", "3", "4"}
                         : new String[]{"0", "1", "2", "3", "4"};
                 Spinner sp = makeSpinner(opts, Math.max(0, Math.min(opts.length - 1, cur)));
@@ -9251,7 +9251,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 hexMapView.refresh(); updateInfo();
                 Toast.makeText(this, sectionTitle(which) + " #" + idx + " 已保存", Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         saveRef[0] = saveBtn2;
@@ -9513,7 +9513,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             cb.setBackgroundColor(lg.color);
             row.addView(cb);
             TextView tv = new TextView(this);
-            tv.setText("军团" + (i + 1) + "　" + CountryData.name(lg.country)
+            tv.setText("Lejyon" + (i + 1) + "　" + CountryData.name(lg.country)
                     + "（ID " + lg.country + "）");
             tv.setTextSize(13);
             tv.setTextColor(0xFF1f2937);
@@ -9538,7 +9538,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding((int) (4 * dp), (int) (5 * dp), (int) (4 * dp), (int) (5 * dp));
             TextView name = new TextView(this);
-            name.setText("军团" + (i + 1) + "　" + CountryData.name(lg.country));
+            name.setText("Lejyon" + (i + 1) + "　" + CountryData.name(lg.country));
             name.setTextSize(13);
             name.setTextColor(0xFF1f2937);
             name.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
@@ -9605,7 +9605,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             new AlertDialog.Builder(this, R.style.DarkDialog)
                     .setTitle("清空全部事件")
                     .setMessage("确定删除该地图的全部 " + FileParser.parseBTLHeader(mapData.btlOriginalData).eventCount + " 条事件？")
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton("İptal", null)
                     .setPositiveButton("清空", (d2, w2) -> {
                         try {
                             int n = FileParser.parseBTLHeader(mapData.btlOriginalData).eventCount;
@@ -9750,7 +9750,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             baseDataEventEditIdx = -1;
             renderBaseDataSection();
         } catch (Exception e) {
-            Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -9840,7 +9840,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             hexMapView.refresh();
             Toast.makeText(this, "主数据已保存", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -10018,7 +10018,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         b.setPositiveButton("随机放置", (d, w) -> {
             randomizeArmies(probability[0]);
         });
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         showDarkDialog(b, l);
     }
 
@@ -10271,7 +10271,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle("扩展地图")
                 .setItems(dirs, (d, which) -> resizeAskDistance(codes[which], true))
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .show();
     }
 
@@ -10286,7 +10286,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         new AlertDialog.Builder(this, R.style.DarkDialog)
                 .setTitle("收缩地图")
                 .setItems(dirs, (d, which) -> resizeAskDistance(codes[which], false))
-                .setNegativeButton("取消", null)
+                .setNegativeButton("İptal", null)
                 .show();
     }
 
@@ -10306,8 +10306,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                         ? ("扩展行/列数? (当前" + mapData.width + "x" + mapData.height + ")")
                         : ("请输入要收缩的" + (vertical ? "行数" : "列数") + "："))
                 .setView(et)
-                .setNegativeButton("取消", null)
-                .setPositiveButton(expand ? "下一步" : "确定", (d, w) -> {
+                .setNegativeButton("İptal", null)
+                .setPositiveButton(expand ? "İleri" : "Tamam", (d, w) -> {
                     int n;
                     try {
                         n = Integer.parseInt(et.getText().toString().trim());
@@ -10766,7 +10766,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                         }
                     }
                     hexMapView.refresh(); updateInfo();
-                    Toast.makeText(this, "已批量修改 " + mapData.selectedBlocks.size() + " 个格子", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "已批量修改 " + mapData.selectedBlocks.size() + " kare", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 if (hexMapView.getSelectedX() >= 0) {
@@ -10806,7 +10806,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         }
 
         contentArea.addView(wrapImGuiSection("笔刷", true, brushSection, null));
-        contentArea.addView(wrapImGuiSection("地形", true, terrainScroll, null));
+        contentArea.addView(wrapImGuiSection("Arazi", true, terrainScroll, null));
         contentArea.addView(wrapImGuiSection("设施", false, buildingScroll, null));
 
         // 兵种页：点击地图上已有兵种格子的 48 字段编辑区
@@ -10820,7 +10820,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         armyEditorArea.setBackgroundColor(Color.parseColor("#1b1b1f"));
         // 兵种分节 = 添加兵种：兵种图标栏移入本分节（点图标锁定，再点地图添加）
         buildArmyIconBar(armyScroll);
-        contentArea.addView(wrapImGuiSection("兵种", false, armyScroll, null));
+        contentArea.addView(wrapImGuiSection("Birlik", false, armyScroll, null));
 
         // 省区规划页：视图开关 / 新建省区 / 省区列表 / 划入笔刷
         provinceScroll = new LinearLayout(this);
@@ -10979,7 +10979,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             int cnt = e.getValue();
             int sx = seed % mapData.width, sy = seed / mapData.width;
             TextView row = new TextView(this);
-            row.setText("省区 #" + seed + " (" + sx + "," + sy + ") · " + cnt + " 格"
+            row.setText("省区 #" + seed + " (" + sx + "," + sy + ") · " + cnt + " kare"
                     + (seed == mapData.provinceBrushSeed ? " ✓" : ""));
             row.setTextSize(15);
             row.setTextColor(Color.WHITE);
@@ -11014,7 +11014,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             int nSel = (mapData != null && mapData.selectedBlocks != null) ? mapData.selectedBlocks.size() : 0;
             boolean show = nSel >= 1 && mapData != null && mapData.multiSelectMode;
             batchChip.setVisibility(show ? View.VISIBLE : View.GONE);
-            if (show) batchChip.setText("批量设置 " + nSel + " 格");
+            if (show) batchChip.setText("Toplu ayarla: " + nSel + " kare");
         }
         if (provinceChip != null) {
             boolean brushing = mapData != null && mapData.provinceEditMode;
@@ -11157,7 +11157,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         final MapData.Army army = selectedArmy;
         armyTypePickerValue = army.type;
         TextView head = new TextView(this);
-        head.setText((army.name != null ? army.name : "兵种" + army.type) + " Lv" + army.level);
+        head.setText((army.name != null ? army.name : "Birlik" + army.type) + " Lv" + army.level);
         head.setTextSize(13);
         head.setTextColor(0xFFe5e7eb);
         head.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -11178,7 +11178,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             iv.setLayoutParams(new LinearLayout.LayoutParams(96 * density, 72 * density));
             iconWrap.addView(iv);
             TextView iconLb = new TextView(this);
-            iconLb.setText("兵种" + army.type);
+            iconLb.setText("Birlik" + army.type);
             iconLb.setTextSize(10);
             iconLb.setTextColor(0xFF9ca3af);
             iconLb.setGravity(Gravity.CENTER);
@@ -11196,8 +11196,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             if (armyEds != null) {
                 for (int i = 0; i < ARMY_FIELDS.length && i < armyEds.length; i++) {
                     if (i == 0) continue; // 坐标固定，不显示不修改
-                    if ("兵种".equals(ARMY_FIELDS[i][0])) continue; // 兵种用可视化选择
-                    if ("编制".equals(ARMY_FIELDS[i][0])) continue; // 编制用下拉单选框
+                    if ("Birlik".equals(ARMY_FIELDS[i][0])) continue; // 兵种用可视化选择
+                    if ("Düzen".equals(ARMY_FIELDS[i][0])) continue; // 编制用下拉单选框
                     try {
                         int val = Integer.parseInt(armyEds[i].getText().toString().trim());
                         writeArmyField(raw, Integer.decode(ARMY_FIELDS[i][2]), ARMY_FIELDS[i][1], val);
@@ -11256,7 +11256,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                                 : "兵种已更新",
                         Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         // 「保存修改」按钮已删除：界面建好后把自动保存挂到所有字段（下拉即时 / 输入框边打边存）
@@ -11279,7 +11279,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             label.setTextSize(11);
             label.setTextColor(0xFFd1d5db);
             row.addView(label);
-            if ("兵种".equals(fname)) {
+            if ("Birlik".equals(fname)) {
                 // 兵种：可视化选择（图标横排，点击切换，保存后生效）
                 HorizontalScrollView hsv = new HorizontalScrollView(this);
                 hsv.setHorizontalScrollBarEnabled(false);
@@ -11335,7 +11335,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                             + "（代码" + id + "），保存后生效");
                 }));
                 row.addView(pickA);
-            } else if ("编制".equals(fname)) {
+            } else if ("Düzen".equals(fname)) {
                 armyFormationSp = makeSpinner(new String[]{"1", "2", "3", "4"},
                         Math.max(0, Math.min(3, readArmyField(army.raw, off, ftype) - 1)));
                 row.addView(armyFormationSp);
@@ -11375,7 +11375,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 et.setPadding(6 * density, 4 * density, 6 * density, 4 * density);
                 armyEds[i] = et;
                 row.addView(et);
-                if ("将领".equals(fname)) {
+                if ("General".equals(fname)) {
                     final TextView gname = new TextView(this);
                     gname.setText(generalInfoText(army.general, army.raw));
                     gname.setTextSize(10);
@@ -11442,7 +11442,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             LinearLayout ownRow = new LinearLayout(this);
             ownRow.setOrientation(LinearLayout.HORIZONTAL);
             ownRow.setGravity(Gravity.CENTER_VERTICAL);
-            addCountryCell(ownRow, 0xFF, null, "中立", curLeg, () -> {
+            addCountryCell(ownRow, 0xFF, null, "Tarafsız", curLeg, () -> {
                 mapData.ensureProvincesSize();
                 mapData.belongs[cityIdx] = (byte) 0xFF;
                 FileParser.patchBelong(mapData, cityIdx);
@@ -11608,7 +11608,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 updateInfo();
                 Toast.makeText(this, "城市已更新", Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         // 「保存修改」按钮已删除：界面建好后把自动保存挂到所有字段（下拉即时 / 输入框边打边存）
@@ -11765,7 +11765,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     Toast.makeText(this, "城市已更新", Toast.LENGTH_SHORT).show();
                 }
             } catch (Exception e) {
-                Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         // 「保存修改」按钮已删除：界面建好后把自动保存挂到所有字段（下拉即时 / 输入框边打边存）
@@ -11902,7 +11902,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         vals.add(0xFFFF);
         if (mapData.legions != null) {
             for (int i = 0; i < mapData.legions.size(); i++) {
-                opts.add("军团" + (i + 1) + " "
+                opts.add("Lejyon" + (i + 1) + " "
                         + CountryData.name(mapData.legions.get(i).country));
                 vals.add(i);
             }
@@ -11972,7 +11972,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 updateInfo();
                 Toast.makeText(this, "地雷已更新", Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
-                Toast.makeText(this, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
         // 「保存修改」按钮已删除：界面建好后把自动保存挂到所有字段（下拉即时 / 输入框边打边存）
@@ -12150,11 +12150,11 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 int legion = (createMode && addingMine && createLegion != -2 && createLegion != -3)
                         ? createLegion
                         : tileOwnershipLegion(x, y);   // -3 = 跟随地块
-                history.save(mapData, "放置" + (sea ? "水雷" : "地雷"));
+                history.save(mapData, "放置" + (sea ? "水雷" : "Mayın"));
                 com.xckeji.bj.model.MapData.Trap t = FileParser.addMine(mapData, x, y, legion);
                 // 现在 addMine 自己就写对了（军团u16 / 等级1 / 血量70 / 0x8=33或34），
                 // 这里只需要报一下刚放的是哪种
-                if (t != null && createMode) createLastPlaced = sea ? "水雷" : "地雷";
+                if (t != null && createMode) createLastPlaced = sea ? "水雷" : "Mayın";
                 hexMapView.refresh();
                 updateInfo();
                 rebuildMineEditor();
@@ -12459,7 +12459,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 for (MapData.Army a : mapData.armies) {
                     if (a.x == sx && a.y == sy) {
                         selectedArmy = a;
-                        info += "  " + (a.name != null ? a.name : "兵种" + a.type) + " Lv" + a.level;
+                        info += "  " + (a.name != null ? a.name : "Birlik" + a.type) + " Lv" + a.level;
                         ArmyConfig cfg = ArmyConfig.byArmy(a.type);
                         if (cfg != null) {
                             info += "\n" + cfg.summary()
@@ -12556,8 +12556,8 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         int leg = (mapData.belongs != null && pv < mapData.belongs.length)
                 ? (mapData.belongs[pv] & 0xFF) : 0xFF;
         String own = (leg != 0xFF && mapData.legionCountries != null && leg < mapData.legionCountries.length)
-                ? ("军团" + (leg + 1) + "（" + CountryData.name(mapData.legionCountries[leg]) + "）")
-                : "中立";
+                ? ("Lejyon" + (leg + 1) + "（" + CountryData.name(mapData.legionCountries[leg]) + "）")
+                : "Tarafsız";
         return "\n省区：#" + pv + " · 归属：" + own;
     }
 
@@ -12565,9 +12565,9 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
     private String legionName(int leg) {
         if (leg == 0xFF || mapData == null || mapData.legions == null
                 || leg < 0 || leg >= mapData.legions.size()) {
-            return "中立";
+            return "Tarafsız";
         }
-        return "军团" + (leg + 1) + " " + CountryData.name(mapData.legions.get(leg).country);
+        return "Lejyon" + (leg + 1) + " " + CountryData.name(mapData.legions.get(leg).country);
     }
 
     /** 新建标准 BTL 战役。MapData 不附带原文件，保存时会由 FileParser 写出完整基础 BTL。 */
@@ -12638,7 +12638,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 Toast.makeText(this, "新建失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         showDarkDialog(b, l);
     }
 
@@ -12888,7 +12888,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                     + "%），出现 " + kinds.size() + "/" + allowedIds.size() + " 种地形",
                     Toast.LENGTH_LONG).show();
         });
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         showDarkDialog(b, sv);
     }
 
@@ -12905,7 +12905,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
         File[] fs=dir.listFiles((d,n)->n.endsWith(".btl")||n.endsWith(".bin")||n.endsWith(".BTL")||n.endsWith(".BIN")||d.isDirectory());
         if(fs==null||fs.length==0){Toast.makeText(this,"未找到文件",Toast.LENGTH_SHORT).show();return;}
         String[] ns=new String[fs.length]; for(int i=0;i<fs.length;i++) ns[i]=fs[i].isDirectory()?"📁 "+fs[i].getName():"📄 "+fs[i].getName();
-        new AlertDialog.Builder(this).setTitle("选择文件").setItems(ns,(d,w)->{if(fs[w].isDirectory())pickFile(fs[w]);else loadFile(fs[w]);}).setNegativeButton("取消",null).show();
+        new AlertDialog.Builder(this).setTitle("选择文件").setItems(ns,(d,w)->{if(fs[w].isDirectory())pickFile(fs[w]);else loadFile(fs[w]);}).setNegativeButton("İptal",null).show();
     }
 
     private void loadFile(File f) {
@@ -13053,13 +13053,13 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             b1.setMessage("请到def_map.xml中修改相关数值,defmapW:" + defmapW + " defMapH:" + defMapH
                     + "\n\n已生成：\n" + binOut.getName() + "\n" + btlOut.getName()
                     + "\n位置：" + dir.getAbsolutePath());
-            b1.setPositiveButton("确定", null);
+            b1.setPositiveButton("Tamam", null);
             b1.show();
             AlertDialog.Builder b2 = new AlertDialog.Builder(this, R.style.DarkDialog);
             b2.setTitle("提示");
             b2.setMessage("生成的测试conquest的数值与你在编辑器中注册的mapId一致,请确保与你的def_map.xml中的id一致,"
                     + "请将生成的" + base + "_Bin.bin改名为map?_hd.bin,并修改def_map.xml中的tile为map?");
-            b2.setPositiveButton("确定", null);
+            b2.setPositiveButton("Tamam", null);
             b2.show();
         } catch (Exception e) {
             Toast.makeText(this, "导出失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -13096,7 +13096,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                 saveAsBtl();
             }
         });
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         b.show();
     }
 
@@ -13185,7 +13185,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                                     }
                                 })
                                 .setNeutralButton("直接保存", (d, w) -> doSave(dirPath))
-                                .setNegativeButton("取消", null)
+                                .setNegativeButton("İptal", null)
                                 .show();
                         return;
                     }
@@ -13272,10 +13272,10 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
                         Toast.LENGTH_LONG).show();
                 return;
             }
-            Toast.makeText(this,"✅ 已保存到: " + outFile.getAbsolutePath() + waterNote + modNote,Toast.LENGTH_LONG).show();
+            Toast.makeText(this,"✅ Kaydedildi: " + outFile.getAbsolutePath() + waterNote + modNote,Toast.LENGTH_LONG).show();
         }catch(Exception e){
             android.util.Log.e("SAVE","error",e);
-            Toast.makeText(this,"❌ 保存失败: "+e.getMessage(),Toast.LENGTH_LONG).show();
+            Toast.makeText(this,"❌ Kaydedilemedi: "+e.getMessage(),Toast.LENGTH_LONG).show();
         }
     }
 
@@ -13337,7 +13337,7 @@ public class MainActivity extends Activity implements HexMapView.OnTileSelectLis
             getSharedPreferences("wc4_editor_prefs", MODE_PRIVATE).edit().putString("save_path", path).apply();
             doSave(path);
         });
-        b.setNegativeButton("取消", null);
+        b.setNegativeButton("İptal", null);
         b.show();
     }
 
